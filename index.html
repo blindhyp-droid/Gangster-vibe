@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VENTURE OS // Collaborative Business Mastery Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050507',
+            surface: '#0D0F14',
+            elevated: '#141720',
+            borderDark: '#1F2433',
+            emeraldGlow: '#10B981',
+            cyanGlow: '#38BDF8',
+            indigoGlow: '#6366F1',
+          },
+          boxShadow: {
+            'emerald-glow': '0 0 24px -4px rgba(16, 185, 129, 0.25)',
+            'cyan-glow': '0 0 24px -4px rgba(56, 189, 248, 0.25)',
+            'indigo-glow': '0 0 28px -6px rgba(99, 102, 241, 0.3)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #050507;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+    /* Custom Sleek Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050507;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2433;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    .glass-panel {
+      background: rgba(13, 15, 20, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(16, 19, 26, 0.92), rgba(11, 13, 18, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+    .glass-card.is-cleared {
+      border-color: rgba(16, 185, 129, 0.32);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.05), rgba(11, 13, 18, 0.98));
+    }
+    .bg-grid-pattern {
+      background-size: 36px 36px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+    @keyframes pulseCelebrate {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .celebrate-ring {
+      animation: pulseCelebrate 0.7s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-grid-pattern min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-rose-500/30 shadow-2xl transform transition-all">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-white">Delete Explanation Note?</h3>
+          <p class="text-xs text-slate-400">This removes the note publicly for everyone.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-3 mt-6">
+        <button id="cancel-delete-btn" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm font-medium transition">Cancel</button>
+        <button id="confirm-delete-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold shadow-lg shadow-rose-600/25 transition">Delete Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" class="fixed inset-0 z-30 bg-black/75 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-white/10">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <!-- Brand & Mobile Drawer Trigger -->
+        <div class="flex items-center gap-3">
+          <button id="mobile-menu-btn" aria-label="Toggle Modules Menu" class="lg:hidden p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          </button>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-500 to-emerald-500 p-[1px] shadow-cyan-glow">
+            <div class="w-full h-full bg-[#090B10] rounded-[11px] flex items-center justify-center">
+              <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">VENTURE OS</h1>
+              <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="sync-text">LIVE SYNC</span>
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Collaborative Business Mastery Syllabus & Public Knowledge Base</p>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Stats -->
+        <div class="flex items-center gap-2 sm:gap-4 flex-1 sm:flex-initial justify-end">
+          <div class="hidden md:flex items-center gap-4 bg-white/[0.03] border border-white/10 rounded-2xl px-4 py-2">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-mono">Cleared</div>
+              <div class="text-sm font-bold font-mono text-emerald-400"><span id="stat-cleared">0</span><span class="text-slate-500">/<span id="stat-total">0</span></span></div>
+            </div>
+            <div class="w-px h-7 bg-white/10"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-mono">Mastery</div>
+              <div id="stat-percent" class="text-sm font-bold font-mono text-cyan-400">0%</div>
+            </div>
+            <div class="w-px h-7 bg-white/10"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-mono">Notes</div>
+              <div id="stat-notes" class="text-sm font-bold font-mono text-indigo-400">0</div>
+            </div>
+          </div>
+
+          <!-- Author Name Quick Input -->
+          <div class="flex items-center gap-2 bg-white/[0.04] border border-white/10 rounded-xl px-3 py-1.5">
+            <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            <input id="global-author-input" type="text" placeholder="Your Name (Learner)" maxlength="32" class="bg-transparent text-xs text-white placeholder-slate-500 focus:outline-none w-28 sm:w-36 font-medium" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Global Progress Bar -->
+      <div class="mt-3">
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1 md:hidden">
+          <span>Progress: <strong class="text-emerald-400"><span id="stat-cleared-mobile">0</span>/<span id="stat-total-mobile">0</span></strong> (<span id="stat-percent-mobile" class="text-cyan-400">0%</span>)</span>
+          <span>Notes: <strong id="stat-notes-mobile" class="text-indigo-400">0</strong></span>
+        </div>
+        <div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
+          <div id="global-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <div class="max-w-[1600px] w-full mx-auto flex-1 flex relative">
+    
+    <!-- Left Navigation Sidebar (Collapsible Drawer on Mobile) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[89px] left-0 z-40 h-screen lg:h-[calc(100vh-89px)] w-80 bg-[#080A0F]/95 lg:bg-transparent backdrop-blur-xl lg:backdrop-blur-none border-r border-white/10 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out shrink-0">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between lg:hidden">
+        <span class="font-mono text-xs uppercase tracking-widest text-cyan-400 font-bold">Syllabus Navigator</span>
+        <button id="close-sidebar-btn" class="p-2 rounded-lg bg-white/5 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-3 border-b border-white/10">
+        <button id="show-all-modules-btn" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500/20 to-cyan-500/10 border border-indigo-500/30 text-white text-xs font-semibold hover:border-cyan-400/50 transition">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            All 28 Modules
+          </span>
+          <span id="sidebar-all-count" class="font-mono text-[11px] text-cyan-300">0/0</span>
+        </button>
+      </div>
+
+      <div id="sidebar-modules-list" class="flex-1 overflow-y-auto p-3 space-y-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </aside>
+
+    <!-- Main Content Feed -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+      
+      <!-- Search & Filter Control Deck -->
+      <div class="glass-panel rounded-2xl p-4 mb-6 border border-white/10 shadow-xl">
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <!-- Search Bar -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input id="search-input" type="text" placeholder="Search any business topic, module, or user-written note..." class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#07090D] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400/60 focus:ring-1 focus:ring-cyan-400/30 transition" />
+            <button id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <!-- Status Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5" id="filter-pills">
+            <button data-filter="all" class="filter-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">All Topics</button>
+            <button data-filter="cleared" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.03] text-slate-400 border border-white/10 hover:text-white transition">Cleared</button>
+            <button data-filter="pending" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.03] text-slate-400 border border-white/10 hover:text-white transition">Pending</button>
+            <button data-filter="has-notes" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.03] text-slate-400 border border-white/10 hover:text-white transition">Has Notes</button>
+          </div>
+        </div>
+
+        <!-- Secondary Quick Actions Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-white/[0.06] text-xs text-slate-400">
+          <div class="flex items-center gap-2">
+            <span id="active-view-label" class="font-mono text-[11px] text-slate-300">Showing: Full Syllabus (Part 1 & Part 2)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="expand-all-notes-btn" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-[11px] font-medium transition">Expand All Notes</button>
+            <button id="collapse-all-notes-btn" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-[11px] font-medium transition">Collapse All Notes</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Syllabus Modules & Subtopics Container -->
+      <div id="syllabus-container" class="space-y-10 pb-20">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-state" class="hidden glass-panel rounded-2xl p-12 text-center border border-white/10">
+        <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-4 text-slate-400">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-1">No matching topics or notes found</h3>
+        <p class="text-sm text-slate-400 mb-4">Try clearing your search query or switching the active filter pill.</p>
+        <button id="reset-filters-btn" class="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-semibold hover:bg-cyan-500/30 transition">Reset All Filters</button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { 
+      getFirestore, 
+      collection, 
+      doc, 
+      setDoc, 
+      addDoc, 
+      updateDoc, 
+      deleteDoc, 
+      onSnapshot 
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. EXACT SYLLABUS DATA (NO AI EXPLANATIONS — PURE TOPIC NAMES ONLY)
+    // =========================================================================
+    const SYLLABUS_DATA = [
+      {
+        part: "PART 1: ESSENTIAL TOPICS (BEGINNER TO INTERMEDIATE)",
+        partShort: "PART 1 • ESSENTIAL",
+        modules: [
+          {
+            id: "p1-m1",
+            title: "1. Business Fundamentals",
+            topics: [
+              "Types of Business Entities",
+              "Sole Proprietorship",
+              "Partnership",
+              "Limited Liability Company",
+              "Corporation",
+              "For-Profit vs. Nonprofit Organizations",
+              "Value Creation and Exchange",
+              "Stakeholders and Organizational Purpose",
+              "Business Lifecycle Stages"
+            ]
+          },
+          {
+            id: "p1-m2",
+            title: "2. Business Environment",
+            topics: [
+              "Internal vs. External Environment",
+              "PESTEL Analysis",
+              "Political and Regulatory Factors",
+              "Economic Conditions and Business Cycles",
+              "Social and Cultural Trends",
+              "Technological Change",
+              "Environmental and Sustainability Factors",
+              "Legal and Ethical Landscape",
+              "Industry Structure and Competition"
+            ]
+          },
+          {
+            id: "p1-m3",
+            title: "3. Economics",
+            topics: [
+              "Scarcity, Opportunity Cost, and Trade-offs",
+              "Supply and Demand",
+              "Market Equilibrium and Price Elasticity",
+              "Consumer Behavior and Utility",
+              "Production Function and Diminishing Returns",
+              "Market Structures (Perfect Competition, Monopoly, Monopolistic Competition, Oligopoly)",
+              "Macroeconomic Indicators (GDP, Inflation, Unemployment, Interest Rates)",
+              "Fiscal Policy and Monetary Policy",
+              "Exchange Rates and Global Trade"
+            ]
+          },
+          {
+            id: "p1-m4",
+            title: "4. Business Models",
+            topics: [
+              "Value Proposition",
+              "Customer Segments",
+              "Customer Relationships",
+              "Channels",
+              "Revenue Streams",
+              "Cost Structure",
+              "Key Activities and Key Resources",
+              "Key Partnerships",
+              "Unit Economics",
+              "Subscription, Marketplace, Freemium, and Direct-to-Consumer Models"
+            ]
+          },
+          {
+            id: "p1-m5",
+            title: "5. Market Research",
+            topics: [
+              "Problem Definition and Research Objectives",
+              "Primary vs. Secondary Research",
+              "Qualitative Research (Interviews, Focus Groups, Observation)",
+              "Quantitative Research (Surveys, Questionnaires)",
+              "Sampling Methods and Bias",
+              "Target Audience and Buyer Personas",
+              "Competitor Analysis and Benchmarking",
+              "Market Sizing (TAM, SAM, SOM)",
+              "Product-Market Fit Validation"
+            ]
+          },
+          {
+            id: "p1-m6",
+            title: "6. Marketing",
+            topics: [
+              "Marketing Mix (Product, Price, Place, Promotion)",
+              "Positioning and Branding",
+              "Brand Identity and Messaging",
+              "Content Marketing and Search Engine Optimization",
+              "Paid Advertising and Digital Marketing",
+              "Social Media and Community Marketing",
+              "Customer Acquisition and Retention",
+              "Customer Lifetime Value",
+              "Marketing Funnel and Conversion Rates"
+            ]
+          },
+          {
+            id: "p1-m7",
+            title: "7. Sales",
+            topics: [
+              "Sales Process and Sales Cycle",
+              "Lead Generation and Qualification",
+              "Prospecting and Outreach",
+              "Discovery and Needs Assessment",
+              "Value Selling and Product Demos",
+              "Objection Handling",
+              "Negotiation and Closing",
+              "Account Management and Upselling",
+              "Key Account Management and Sales Forecasting"
+            ]
+          },
+          {
+            id: "p1-m8",
+            title: "8. Accounting",
+            topics: [
+              "Accounting Principles and Concepts (GAAP, IFRS)",
+              "Double-Entry Bookkeeping",
+              "Chart of Accounts",
+              "Journal Entries and General Ledger",
+              "Financial Statements (Income Statement, Balance Sheet, Cash Flow Statement)",
+              "Accrual vs. Cash Accounting",
+              "Accounts Receivable and Accounts Payable",
+              "Depreciation and Amortization",
+              "Bank Reconciliation and Audit Basics"
+            ]
+          },
+          {
+            id: "p1-m9",
+            title: "9. Costing",
+            topics: [
+              "Fixed Costs, Variable Costs, and Semi-Variable Costs",
+              "Direct Costs and Indirect Costs",
+              "Cost Allocation and Overhead Absorption",
+              "Job Order Costing and Process Costing",
+              "Activity-Based Costing",
+              "Contribution Margin and Break-Even Analysis",
+              "Standard Costing and Variance Analysis",
+              "Margin Analysis (Gross Margin, Operating Margin, Net Margin)"
+            ]
+          },
+          {
+            id: "p1-m10",
+            title: "10. Finance",
+            topics: [
+              "Time Value of Money",
+              "Working Capital Management",
+              "Cash Flow Forecasting and Liquidity Management",
+              "Capital Budgeting (Net Present Value, Internal Rate of Return, Payback Period)",
+              "Cost of Capital (Debt, Equity, WACC)",
+              "Capital Structure and Leverage",
+              "Equity Financing vs. Debt Financing",
+              "Financial Ratios and Financial Statement Analysis",
+              "Valuation Basics (Discounted Cash Flow, Comparable Multiples)"
+            ]
+          },
+          {
+            id: "p1-m11",
+            title: "11. Operations",
+            topics: [
+              "Process Design and Process Mapping",
+              "Standard Operating Procedures",
+              "Capacity Planning and Bottleneck Analysis",
+              "Quality Management and Continuous Improvement",
+              "Lean Operations and Waste Reduction",
+              "Service Delivery vs. Manufacturing Operations",
+              "Facility Layout and Equipment Maintenance",
+              "Service Level Agreements and Productivity Metrics"
+            ]
+          },
+          {
+            id: "p1-m12",
+            title: "12. Inventory",
+            topics: [
+              "Types of Inventory (Raw Materials, Work-in-Progress, Finished Goods)",
+              "Inventory Valuation Methods (FIFO, LIFO, Weighted Average)",
+              "Economic Order Quantity",
+              "Reorder Point and Safety Stock",
+              "ABC Analysis",
+              "Cycle Counting and Stock Auditing",
+              "Shrinkage, Obsolescence, and Dead Stock Control"
+            ]
+          },
+          {
+            id: "p1-m13",
+            title: "13. Supply Chain",
+            topics: [
+              "Supply Chain Network Design",
+              "Procurement and Supplier Selection",
+              "Vendor Management and Purchase Orders",
+              "Inbound and Outbound Logistics",
+              "Warehousing and Order Fulfillment",
+              "Distribution Channels",
+              "Lead Time and Order-to-Cash Cycle",
+              "Supply Chain Visibility and Coordination"
+            ]
+          },
+          {
+            id: "p1-m14",
+            title: "14. Legal Compliance",
+            topics: [
+              "Business Registration and Licensing",
+              "Commercial Contracts and Agreements",
+              "Intellectual Property (Trademarks, Copyrights, Patents, Trade Secrets)",
+              "Labor and Employment Laws",
+              "Consumer Protection and Data Privacy Laws",
+              "Tax Compliance (Income Tax, Indirect Tax, Payroll Tax)",
+              "Corporate Governance and Fiduciary Duties",
+              "Regulatory Filings and Recordkeeping"
+            ]
+          },
+          {
+            id: "p1-m15",
+            title: "15. Management",
+            topics: [
+              "Planning, Organizing, Leading, and Controlling",
+              "Goal Setting and Key Performance Indicators",
+              "Delegation and Decision-Making",
+              "Team Leadership and Motivation",
+              "Communication and Conflict Resolution",
+              "Time Management and Prioritization",
+              "Change Management",
+              "Organizational Culture"
+            ]
+          },
+          {
+            id: "p1-m16",
+            title: "16. Human Resources (HR)",
+            topics: [
+              "Workforce Planning and Job Design",
+              "Recruitment, Sourcing, and Selection",
+              "Onboarding and Training",
+              "Performance Appraisal and Feedback Systems",
+              "Compensation, Benefits, and Incentives",
+              "Employee Engagement and Retention",
+              "Workplace Policies, Discipline, and Termination",
+              "Employer Branding and HR Metrics"
+            ]
+          },
+          {
+            id: "p1-m17",
+            title: "17. Risk Management",
+            topics: [
+              "Risk Identification and Risk Assessment",
+              "Risk Matrix (Likelihood and Impact)",
+              "Risk Mitigation, Avoidance, Transfer, and Acceptance",
+              "Operational and Financial Risks",
+              "Credit and Liquidity Risks",
+              "Cybersecurity and Data Breach Risk",
+              "Business Continuity and Crisis Management",
+              "Business Insurance Coverage"
+            ]
+          },
+          {
+            id: "p1-m18",
+            title: "18. Business Analysis",
+            topics: [
+              "Stakeholder Analysis and Requirements Gathering",
+              "Business Process Modeling",
+              "Data Collection, Cleaning, and Analysis",
+              "Key Metrics, Dashboards, and Reporting",
+              "Root Cause Analysis",
+              "Gap Analysis",
+              "Feasibility Studies and Business Cases",
+              "Solution Evaluation and Post-Implementation Review"
+            ]
+          },
+          {
+            id: "p1-m19",
+            title: "19. Strategy",
+            topics: [
+              "Vision, Mission, and Strategic Objectives",
+              "SWOT Analysis and Porter's Five Forces",
+              "Competitive Advantage and Differentiation",
+              "Generic Strategies (Cost Leadership, Differentiation, Focus)",
+              "Strategic Positioning and Resource Allocation",
+              "Strategic Planning and Execution",
+              "Scenario Planning",
+              "Strategic Alignment and Performance Tracking"
+            ]
+          },
+          {
+            id: "p1-m20",
+            title: "20. Business Growth",
+            topics: [
+              "Growth Levers (New Customers, Higher Frequency, Higher Order Value)",
+              "Market Penetration, Market Development, Product Development, and Diversification",
+              "Pricing Strategy and Price Optimization",
+              "Sales Channel Expansion and Partnerships",
+              "Customer Referral and Retention Loops",
+              "Scaling Operations and Systems",
+              "Hiring and Organizational Scaling",
+              "International Expansion Basics"
+            ]
+          }
+        ]
+      },
+      {
+        part: "PART 2: ADVANCED TOPICS (SCALING, GOVERNANCE & COMPLEXITY)",
+        partShort: "PART 2 • ADVANCED",
+        modules: [
+          {
+            id: "p2-m1",
+            title: "Business Fundamentals & Business Models",
+            topics: [
+              "Holding Companies and Multi-Entity Structures",
+              "Platform Economics and Network Effects",
+              "Multi-Sided Market Dynamics"
+            ]
+          },
+          {
+            id: "p2-m2",
+            title: "Business Environment & Economics",
+            topics: [
+              "Behavioral Economics in Business Decisions",
+              "Industrial Organization and Antitrust Dynamics",
+              "Geopolitical Risk and Trade Policy Shifts",
+              "Macroeconomic Forecasting and Interest Rate Sensitivity"
+            ]
+          },
+          {
+            id: "p2-m3",
+            title: "Market Research, Marketing & Sales",
+            topics: [
+              "Econometric Market Modeling and Conjoint Analysis",
+              "Multi-Touch Attribution and Marketing Mix Modeling",
+              "Enterprise Sales and Complex Procurement Cycles",
+              "Revenue Operations and Sales Territory Design"
+            ]
+          },
+          {
+            id: "p2-m4",
+            title: "Accounting, Costing & Finance",
+            topics: [
+              "Consolidated Financial Statements",
+              "Transfer Pricing",
+              "Activity-Based Budgeting and Rolling Forecasts",
+              "Structured Finance, Mezzanine Debt, and Venture/Private Equity Financing",
+              "Mergers, Acquisitions, and Due Diligence",
+              "Post-Merger Integration and Restructuring"
+            ]
+          },
+          {
+            id: "p2-m5",
+            title: "Operations, Inventory & Supply Chain",
+            topics: [
+              "Master Production Scheduling and Demand Forecasting Models",
+              "Multi-Echelon Inventory Optimization",
+              "Global Supply Chain Resilience and Nearshoring",
+              "Six Sigma and Statistical Process Control",
+              "ERP Systems Architecture and Automation"
+            ]
+          },
+          {
+            id: "p2-m6",
+            title: "Legal Compliance & Risk Management",
+            topics: [
+              "Cross-Border Regulatory Compliance",
+              "Shareholder Agreements, Board Governance, and Investor Rights",
+              "Complex Commercial Litigation and Dispute Resolution",
+              "Enterprise Risk Management Frameworks",
+              "Stress Testing and Contingency Capital Planning"
+            ]
+          },
+          {
+            id: "p2-m7",
+            title: "Management, HR & Business Analysis",
+            topics: [
+              "Organizational Design and Matrix/Divisional Structures",
+              "Executive Compensation and Equity Incentive Plans",
+              "Succession Planning and Leadership Development",
+              "Predictive Analytics and Prescriptive Decision Modeling",
+              "Enterprise Architecture and Digital Transformation"
+            ]
+          },
+          {
+            id: "p2-m8",
+            title: "Strategy & Business Growth",
+            topics: [
+              "Corporate Strategy and Portfolio Management",
+              "Blue Ocean Strategy and Disruptive Innovation",
+              "Joint Ventures, Licensing, and Strategic Alliances",
+              "Roll-Up Strategies and Inorganic Growth",
+              "Exit Planning (Trade Sale, Secondary Sale, Initial Public Offering)"
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Flatten topics for fast ID mapping
+    const ALL_TOPICS = [];
+    SYLLABUS_DATA.forEach((partObj, pIdx) => {
+      partObj.modules.forEach((modObj, mIdx) => {
+        modObj.topics.forEach((topicTitle, tIdx) => {
+          const id = `${modObj.id}-t${tIdx + 1}`;
+          ALL_TOPICS.push({
+            id,
+            moduleId: modObj.id,
+            moduleTitle: modObj.title,
+            partShort: partObj.partShort,
+            title: topicTitle,
+            indexLabel: `${mIdx + 1}.${tIdx + 1}`
+          });
+        });
+      });
+    });
+
+    // =========================================================================
+    // 2. APPLICATION STATE & DOM REFERENCES
+    // =========================================================================
+    const state = {
+      clearedMap: {},      // { [topicId]: { cleared: boolean, updatedAt: number, clearedBy: string } }
+      notesByTopic: {},    // { [topicId]: Array<{ id, topicId, text, author, createdAt, updatedAt }> }
+      expandedNotes: {},   // { [topicId]: boolean }
+      addingNoteFor: {},   // { [topicId]: boolean }
+      editingNoteId: null, // string | null
+      selectedModuleId: null, // string | null (null = show all)
+      filterStatus: 'all', // 'all' | 'cleared' | 'pending' | 'has-notes'
+      searchQuery: '',
+      pendingDeleteNoteId: null,
+      dbReady: false
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'business-mastery-hub';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    // DOM Elements
+    const syllabusContainer = document.getElementById('syllabus-container');
+    const sidebarModulesList = document.getElementById('sidebar-modules-list');
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const emptyState = document.getElementById('empty-state');
+    const globalAuthorInput = document.getElementById('global-author-input');
+    const deleteModal = document.getElementById('delete-modal');
+
+    // =========================================================================
+    // 3. UTILITY FUNCTIONS
+    // =========================================================================
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatTimestamp(ts) {
+      if (!ts) return 'Just now';
+      const date = new Date(ts);
+      return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function getAuthorName() {
+      const val = globalAuthorInput.value.trim();
+      return val || 'Learner';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'border-emerald-500/40 bg-emerald-950/90 text-emerald-200',
+        info: 'border-cyan-500/40 bg-slate-900/95 text-cyan-200',
+        error: 'border-rose-500/40 bg-rose-950/90 text-rose-200'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md shadow-2xl text-xs font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 4. FIREBASE FIRESTORE REAL-TIME INITIALIZATION
+    // =========================================================================
+    async function initCloudSync() {
+      const syncBadge = document.getElementById('sync-badge');
+      const syncText = document.getElementById('sync-text');
+
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          throw new Error('Cloud configuration unavailable');
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Authenticate BEFORE running any Firestore queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        state.dbReady = true;
+        syncText.textContent = 'LIVE CLOUD';
+
+        // RULE 1: Strict public data collection paths
+        const progressCol = collection(db, 'artifacts', appId, 'public', 'data', 'topic_progress');
+        const notesCol = collection(db, 'artifacts', appId, 'public', 'data', 'topic_notes');
+
+        // Real-time listener for Cleared/Completed status
+        onSnapshot(
+          progressCol,
+          (snapshot) => {
+            const nextCleared = {};
+            snapshot.forEach((docSnap) => {
+              nextCleared[docSnap.id] = docSnap.data();
+            });
+            state.clearedMap = nextCleared;
+            renderApp();
+          },
+          (error) => {
+            console.error('Progress sync error:', error);
+            syncText.textContent = 'SYNC ERROR';
+          }
+        );
+
+        // Real-time listener for Collaborative Notes
+        onSnapshot(
+          notesCol,
+          (snapshot) => {
+            const grouped = {};
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (!data || !data.topicId) return;
+              if (!grouped[data.topicId]) grouped[data.topicId] = [];
+              grouped[data.topicId].push({
+                id: docSnap.id,
+                ...data
+              });
+            });
+
+            // Sort notes chronologically inside each topic in memory (RULE 2)
+            Object.keys(grouped).forEach((tId) => {
+              grouped[tId].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            });
+
+            state.notesByTopic = grouped;
+            renderApp();
+          },
+          (error) => {
+            console.error('Notes sync error:', error);
+            syncText.textContent = 'SYNC ERROR';
+          }
+        );
+      } catch (err) {
+        console.warn('Running in local fallback mode:', err);
+        syncBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-amber-500/10 text-amber-400 border border-amber-500/25';
+        syncText.textContent = 'LOCAL MODE';
+      }
+    }
+
+    // =========================================================================
+    // 5. CRUD OPERATIONS (TOGGLE CLEARED, ADD NOTE, EDIT NOTE, DELETE NOTE)
+    // =========================================================================
+    async function toggleTopicCleared(topicId, cardEl) {
+      const currentlyCleared = Boolean(state.clearedMap[topicId]?.cleared);
+      const nextState = !currentlyCleared;
+
+      // Optimistic UI update
+      state.clearedMap[topicId] = {
+        cleared: nextState,
+        updatedAt: Date.now(),
+        clearedBy: getAuthorName()
+      };
+      renderApp();
+
+      if (nextState && cardEl) {
+        const refreshedCard = document.getElementById(`card-${topicId}`);
+        if (refreshedCard) {
+          refreshedCard.classList.add('celebrate-ring');
+          setTimeout(() => refreshedCard.classList.remove('celebrate-ring'), 750);
+        }
+      }
+
+      if (!state.dbReady || !currentUser || !db) return;
+
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'topic_progress', topicId);
+        await setDoc(docRef, {
+          topicId,
+          cleared: nextState,
+          updatedAt: Date.now(),
+          clearedBy: getAuthorName()
+        });
+        showToast(nextState ? 'Topic marked as Cleared!' : 'Topic marked as Pending', nextState ? 'success' : 'info');
+      } catch (err) {
+        console.error('Failed to update topic status:', err);
+        showToast('Could not sync status change', 'error');
+      }
+    }
+
+    async function addNewNote(topicId, text, customAuthor) {
+      const cleanText = text.trim();
+      if (!cleanText) {
+        showToast('Please write an explanation or note before saving.', 'error');
+        return;
+      }
+
+      const author = (customAuthor || '').trim() || getAuthorName();
+      const now = Date.now();
+
+      state.addingNoteFor[topicId] = false;
+      state.expandedNotes[topicId] = true;
+
+      if (!state.dbReady || !currentUser || !db) {
+        // In-memory fallback
+        if (!state.notesByTopic[topicId]) state.notesByTopic[topicId] = [];
+        state.notesByTopic[topicId].push({
+          id: 'local-' + now,
+          topicId,
+          text: cleanText,
+          author,
+          createdAt: now,
+          updatedAt: now
+        });
+        renderApp();
+        showToast('Explanation added!', 'success');
+        return;
+      }
+
+      try {
+        const notesCol = collection(db, 'artifacts', appId, 'public', 'data', 'topic_notes');
+        await addDoc(notesCol, {
+          topicId,
+          text: cleanText,
+          author,
+          createdAt: now,
+          updatedAt: now
+        });
+        renderApp();
+        showToast('Note published for everyone!', 'success');
+      } catch (err) {
+        console.error('Error adding note:', err);
+        showToast('Failed to save note', 'error');
+      }
+    }
+
+    async function saveEditedNote(topicId, noteId, newText, newAuthor) {
+      const cleanText = newText.trim();
+      if (!cleanText) {
+        showToast('Note text cannot be empty.', 'error');
+        return;
+      }
+
+      const author = (newAuthor || '').trim() || getAuthorName();
+      state.editingNoteId = null;
+
+      if (!state.dbReady || !currentUser || !db) {
+        const list = state.notesByTopic[topicId] || [];
+        const target = list.find((n) => n.id === noteId);
+        if (target) {
+          target.text = cleanText;
+          target.author = author;
+          target.updatedAt = Date.now();
+        }
+        renderApp();
+        showToast('Note updated!', 'success');
+        return;
+      }
+
+      try {
+        const noteRef = doc(db, 'artifacts', appId, 'public', 'data', 'topic_notes', noteId);
+        await updateDoc(noteRef, {
+          text: cleanText,
+          author,
+          updatedAt: Date.now()
+        });
+        renderApp();
+        showToast('Note updated publicly!', 'success');
+      } catch (err) {
+        console.error('Error updating note:', err);
+        showToast('Failed to update note', 'error');
+      }
+    }
+
+    function openDeleteModal(topicId, noteId) {
+      state.pendingDeleteNoteId = { topicId, noteId };
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      state.pendingDeleteNoteId = null;
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    }
+
+    async function executeDeleteNote() {
+      if (!state.pendingDeleteNoteId) return;
+      const { topicId, noteId } = state.pendingDeleteNoteId;
+      closeDeleteModal();
+
+      if (!state.dbReady || !currentUser || !db) {
+        if (state.notesByTopic[topicId]) {
+          state.notesByTopic[topicId] = state.notesByTopic[topicId].filter((n) => n.id !== noteId);
+        }
+        renderApp();
+        showToast('Note deleted', 'info');
+        return;
+      }
+
+      try {
+        const noteRef = doc(db, 'artifacts', appId, 'public', 'data', 'topic_notes', noteId);
+        await deleteDoc(noteRef);
+        showToast('Note removed publicly', 'info');
+      } catch (err) {
+        console.error('Error deleting note:', err);
+        showToast('Failed to delete note', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING ENGINE (STATS, SIDEBAR, AND SYLLABUS CARDS)
+    // =========================================================================
+    function updateTelemetryStats() {
+      const totalTopics = ALL_TOPICS.length;
+      let clearedCount = 0;
+      let totalNotes = 0;
+
+      ALL_TOPICS.forEach((t) => {
+        if (state.clearedMap[t.id]?.cleared) clearedCount++;
+        totalNotes += (state.notesByTopic[t.id]?.length || 0);
+      });
+
+      const pct = totalTopics > 0 ? Math.round((clearedCount / totalTopics) * 100) : 0;
+
+      document.getElementById('stat-cleared').textContent = clearedCount;
+      document.getElementById('stat-total').textContent = totalTopics;
+      document.getElementById('stat-percent').textContent = `${pct}%`;
+      document.getElementById('stat-notes').textContent = totalNotes;
+
+      document.getElementById('stat-cleared-mobile').textContent = clearedCount;
+      document.getElementById('stat-total-mobile').textContent = totalTopics;
+      document.getElementById('stat-percent-mobile').textContent = `${pct}%`;
+      document.getElementById('stat-notes-mobile').textContent = totalNotes;
+
+      document.getElementById('sidebar-all-count').textContent = `${clearedCount}/${totalTopics}`;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      let html = '';
+
+      SYLLABUS_DATA.forEach((partObj) => {
+        html += `
+          <div>
+            <div class="px-2 mb-2 text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">
+              ${escapeHTML(partObj.partShort)}
+            </div>
+            <div class="space-y-1">
+        `;
+
+        partObj.modules.forEach((mod) => {
+          const totalInMod = mod.topics.length;
+          let clearedInMod = 0;
+          mod.topics.forEach((_, idx) => {
+            const tId = `${mod.id}-t${idx + 1}`;
+            if (state.clearedMap[tId]?.cleared) clearedInMod++;
+          });
+
+          const isSelected = state.selectedModuleId === mod.id;
+          const isComplete = clearedInMod === totalInMod && totalInMod > 0;
+
+          html += `
+            <button
+              data-module-id="${mod.id}"
+              class="sidebar-mod-btn w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition ${
+                isSelected
+                  ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 font-semibold'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent'
+              }"
+            >
+              <span class="truncate">${escapeHTML(mod.title)}</span>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md shrink-0 ${
+                isComplete
+                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                  : 'bg-white/5 text-slate-400'
+              }">${clearedInMod}/${totalInMod}</span>
+            </button>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      sidebarModulesList.innerHTML = html;
+
+      // Bind sidebar module click events
+      document.querySelectorAll('.sidebar-mod-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const modId = btn.getAttribute('data-module-id');
+          state.selectedModuleId = state.selectedModuleId === modId ? null : modId;
+          closeMobileSidebar();
+          renderApp();
+        });
+      });
+    }
+
+    function topicMatchesFilter(topicObj) {
+      const isCleared = Boolean(state.clearedMap[topicObj.id]?.cleared);
+      const notes = state.notesByTopic[topicObj.id] || [];
+
+      if (state.filterStatus === 'cleared' && !isCleared) return false;
+      if (state.filterStatus === 'pending' && isCleared) return false;
+      if (state.filterStatus === 'has-notes' && notes.length === 0) return false;
+
+      if (state.searchQuery.trim() !== '') {
+        const q = state.searchQuery.toLowerCase();
+        const inTitle = topicObj.title.toLowerCase().includes(q);
+        const inModule = topicObj.moduleTitle.toLowerCase().includes(q);
+        const inNotes = notes.some(
+          (n) =>
+            (n.text && n.text.toLowerCase().includes(q)) ||
+            (n.author && n.author.toLowerCase().includes(q))
+        );
+        if (!inTitle && !inModule && !inNotes) return false;
+      }
+
+      return true;
+    }
+
+    function renderSyllabus() {
+      const activeViewLabel = document.getElementById('active-view-label');
+      if (state.selectedModuleId) {
+        const foundMod = SYLLABUS_DATA.flatMap((p) => p.modules).find((m) => m.id === state.selectedModuleId);
+        activeViewLabel.textContent = foundMod ? `Module Focus: ${foundMod.title}` : 'Filtered View';
+      } else {
+        activeViewLabel.textContent = 'Showing: Full Syllabus (Part 1 & Part 2)';
+      }
+
+      let html = '';
+      let visibleTopicCount = 0;
+
+      SYLLABUS_DATA.forEach((partObj) => {
+        const filteredModules = partObj.modules
+          .filter((mod) => !state.selectedModuleId || mod.id === state.selectedModuleId)
+          .map((mod) => {
+            const matchingTopics = mod.topics
+              .map((tTitle, idx) => ({
+                id: `${mod.id}-t${idx + 1}`,
+                moduleId: mod.id,
+                moduleTitle: mod.title,
+                title: tTitle,
+                num: idx + 1
+              }))
+              .filter(topicMatchesFilter);
+            return { ...mod, matchingTopics };
+          })
+          .filter((mod) => mod.matchingTopics.length > 0);
+
+        if (filteredModules.length === 0) return;
+
+        html += `
+          <section class="space-y-6">
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-lg text-xs font-mono font-bold tracking-wider uppercase bg-gradient-to-r from-indigo-500/20 to-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                ${escapeHTML(partObj.part)}
+              </span>
+              <div class="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent"></div>
+            </div>
+        `;
+
+        filteredModules.forEach((mod) => {
+          const totalInMod = mod.topics.length;
+          let clearedInMod = 0;
+          mod.topics.forEach((_, idx) => {
+            if (state.clearedMap[`${mod.id}-t${idx + 1}`]?.cleared) clearedInMod++;
+          });
+          const modPct = Math.round((clearedInMod / totalInMod) * 100);
+
+          html += `
+            <div id="module-${mod.id}" class="space-y-3">
+              <!-- Module Header -->
+              <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
+                  <span class="w-2 h-6 rounded-full bg-gradient-to-b from-cyan-400 to-indigo-500"></span>
+                  ${escapeHTML(mod.title)}
+                </h2>
+                <div class="flex items-center gap-3">
+                  <div class="w-24 h-1.5 bg-white/10 rounded-full overflow-hidden hidden sm:block">
+                    <div class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: ${modPct}%"></div>
+                  </div>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-slate-300">
+                    <strong class="text-emerald-400">${clearedInMod}</strong>/${totalInMod} Cleared
+                  </span>
+                </div>
+              </div>
+
+              <!-- Subtopics Grid/Stack -->
+              <div class="grid grid-cols-1 gap-3">
+          `;
+
+          mod.matchingTopics.forEach((topic) => {
+            visibleTopicCount++;
+            const isCleared = Boolean(state.clearedMap[topic.id]?.cleared);
+            const clearedBy = state.clearedMap[topic.id]?.clearedBy;
+            const notes = state.notesByTopic[topic.id] || [];
+            const isAdding = Boolean(state.addingNoteFor[topic.id]);
+            const isExpanded = state.expandedNotes[topic.id] !== undefined ? state.expandedNotes[topic.id] : true;
+
+            html += `
+              <article id="card-${topic.id}" class="glass-card rounded-2xl p-4 sm:p-5 ${isCleared ? 'is-cleared' : ''}">
+                <!-- Top Row: Topic Name + Cleared Toggle + Add Note Trigger -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <!-- Interactive Cleared Checkbox Button -->
+                    <button
+                      data-toggle-topic="${topic.id}"
+                      title="${isCleared ? 'Mark as Pending' : 'Mark Topic as Cleared'}"
+                      class="toggle-cleared-btn mt-0.5 sm:mt-0 w-7 h-7 rounded-xl flex items-center justify-center shrink-0 border transition-all ${
+                        isCleared
+                          ? 'bg-emerald-500 border-emerald-400 text-slate-950 shadow-emerald-glow'
+                          : 'bg-white/[0.03] border-white/20 text-transparent hover:border-cyan-400'
+                      }"
+                    >
+                      <svg class="w-4 h-4 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                    </button>
+
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-[11px] text-slate-500">#${topic.num}</span>
+                        <h3 class="text-base sm:text-[17px] font-bold tracking-tight ${isCleared ? 'text-emerald-300' : 'text-white'}">
+                          ${escapeHTML(topic.title)}
+                        </h3>
+                        ${
+                          isCleared
+                            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                Cleared ${clearedBy ? `• ${escapeHTML(clearedBy)}` : ''}
+                               </span>`
+                            : ''
+                        }
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Right Action Controls -->
+                  <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                    ${
+                      notes.length > 0
+                        ? `<button data-toggle-notes="${topic.id}" class="toggle-notes-btn px-2.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono text-slate-300 flex items-center gap-1.5 transition">
+                            <span>${notes.length} ${notes.length === 1 ? 'Note' : 'Notes'}</span>
+                            <svg class="w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                           </button>`
+                        : ''
+                    }
+                    <button
+                      data-open-add="${topic.id}"
+                      class="open-add-note-btn px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+                        isAdding
+                          ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40'
+                          : 'bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30'
+                      }"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                      <span>Add Note</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Notes List Area (Only User-Written Notes — Zero Pre-Filled Explanations) -->
+                ${
+                  notes.length > 0 && isExpanded
+                    ? `<div class="mt-4 pt-3.5 border-t border-white/[0.07] space-y-2.5">
+                        ${notes
+                          .map((note) => {
+                            const isEditing = state.editingNoteId === note.id;
+                            if (isEditing) {
+                              return `
+                                <div class="p-3.5 rounded-xl bg-[#090B10] border border-indigo-500/40 space-y-2.5">
+                                  <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-mono uppercase tracking-wider text-indigo-400 font-semibold">Editing Explanation</span>
+                                    <input
+                                      id="edit-author-${note.id}"
+                                      type="text"
+                                      value="${escapeHTML(note.author || 'Learner')}"
+                                      placeholder="Author Name"
+                                      class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-400 w-36"
+                                    />
+                                  </div>
+                                  <textarea
+                                    id="edit-text-${note.id}"
+                                    rows="3"
+                                    class="w-full p-3 rounded-xl bg-black/50 border border-white/10 text-sm text-slate-100 focus:outline-none focus:border-indigo-400 resize-y"
+                                  >${escapeHTML(note.text)}</textarea>
+                                  <div class="flex justify-end gap-2">
+                                    <button data-cancel-edit="true" class="cancel-edit-btn px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-300 font-medium transition">Cancel</button>
+                                    <button data-save-edit="${note.id}" data-topic-id="${topic.id}" class="save-edit-btn px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs text-white font-semibold transition">Save Changes</button>
+                                  </div>
+                                </div>
+                              `;
+                            }
+
+                            return `
+                              <div class="group p-3.5 rounded-xl bg-[#080A0F]/90 border border-white/[0.06] hover:border-white/15 transition">
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                  <div class="flex items-center gap-2 text-[11px] font-mono">
+                                    <span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 font-semibold">
+                                      ${escapeHTML(note.author || 'Learner')}
+                                    </span>
+                                    <span class="text-slate-500">${formatTimestamp(note.updatedAt || note.createdAt)}</span>
+                                  </div>
+                                  <div class="flex items-center gap-1 opacity-90 sm:opacity-60 group-hover:opacity-100 transition">
+                                    <button
+                                      data-edit-note="${note.id}"
+                                      title="Edit Note"
+                                      class="edit-note-btn p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-cyan-300 transition"
+                                    >
+                                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    </button>
+                                    <button
+                                      data-delete-note="${note.id}"
+                                      data-topic-id="${topic.id}"
+                                      title="Delete Note"
+                                      class="delete-note-btn p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 transition"
+                                    >
+                                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                  </div>
+                                </div>
+                                <div class="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-words">${escapeHTML(note.text)}</div>
+                              </div>
+                            `;
+                          })
+                          .join('')}
+                      </div>`
+                    : ''
+                }
+
+                <!-- Add New Note Inline Composer -->
+                ${
+                  isAdding
+                    ? `<div class="mt-4 pt-3.5 border-t border-cyan-500/20">
+                        <div class="p-3.5 rounded-xl bg-[#080B11] border border-cyan-500/35 space-y-3 shadow-cyan-glow">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-semibold">Write Your Explanation / Note</span>
+                            <input
+                              id="new-note-author-${topic.id}"
+                              type="text"
+                              value="${escapeHTML(getAuthorName())}"
+                              placeholder="Your Name"
+                              class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400 w-36"
+                            />
+                          </div>
+                          <textarea
+                            id="new-note-text-${topic.id}"
+                            rows="3"
+                            placeholder="Write your explanation, real-world example, or key takeaways for ${escapeHTML(topic.title)}..."
+                            class="w-full p-3 rounded-xl bg-black/60 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 resize-y"
+                          ></textarea>
+                          <div class="flex justify-end gap-2">
+                            <button data-cancel-add="${topic.id}" class="cancel-add-btn px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-slate-300 font-medium transition">Cancel</button>
+                            <button data-submit-add="${topic.id}" class="submit-add-btn px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-xs text-slate-950 font-bold shadow-lg transition">Publish Note</button>
+                          </div>
+                        </div>
+                      </div>`
+                    : ''
+                }
+              </article>
+            `;
+          });
+
+          html += `</div></div>`;
+        });
+
+        html += `</section>`;
+      });
+
+      if (visibleTopicCount === 0) {
+        syllabusContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        syllabusContainer.innerHTML = html;
+      }
+
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      // Toggle Cleared Status
+      document.querySelectorAll('.toggle-cleared-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const topicId = btn.getAttribute('data-toggle-topic');
+          toggleTopicCleared(topicId, btn.closest('article'));
+        });
+      });
+
+      // Open Add Note Form
+      document.querySelectorAll('.open-add-note-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const topicId = btn.getAttribute('data-open-add');
+          state.addingNoteFor[topicId] = !state.addingNoteFor[topicId];
+          state.expandedNotes[topicId] = true;
+          renderApp();
+          if (state.addingNoteFor[topicId]) {
+            const textarea = document.getElementById(`new-note-text-${topicId}`);
+            if (textarea) textarea.focus();
+          }
+        });
+      });
+
+      // Cancel Add Note
+      document.querySelectorAll('.cancel-add-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const topicId = btn.getAttribute('data-cancel-add');
+          state.addingNoteFor[topicId] = false;
+          renderApp();
+        });
+      });
+
+      // Submit Add Note
+      document.querySelectorAll('.submit-add-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const topicId = btn.getAttribute('data-submit-add');
+          const textEl = document.getElementById(`new-note-text-${topicId}`);
+          const authorEl = document.getElementById(`new-note-author-${topicId}`);
+          if (textEl) {
+            addNewNote(topicId, textEl.value, authorEl ? authorEl.value : '');
+          }
+        });
+      });
+
+      // Toggle Expand/Collapse Notes for a Topic
+      document.querySelectorAll('.toggle-notes-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const topicId = btn.getAttribute('data-toggle-notes');
+          const current = state.expandedNotes[topicId] !== undefined ? state.expandedNotes[topicId] : true;
+          state.expandedNotes[topicId] = !current;
+          renderApp();
+        });
+      });
+
+      // Edit Note Trigger
+      document.querySelectorAll('.edit-note-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.editingNoteId = btn.getAttribute('data-edit-note');
+          renderApp();
+        });
+      });
+
+      // Cancel Edit Note
+      document.querySelectorAll('.cancel-edit-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.editingNoteId = null;
+          renderApp();
+        });
+      });
+
+      // Save Edited Note
+      document.querySelectorAll('.save-edit-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const noteId = btn.getAttribute('data-save-edit');
+          const topicId = btn.getAttribute('data-topic-id');
+          const textEl = document.getElementById(`edit-text-${noteId}`);
+          const authorEl = document.getElementById(`edit-author-${noteId}`);
+          if (textEl) {
+            saveEditedNote(topicId, noteId, textEl.value, authorEl ? authorEl.value : '');
+          }
+        });
+      });
+
+      // Delete Note Trigger
+      document.querySelectorAll('.delete-note-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const noteId = btn.getAttribute('data-delete-note');
+          const topicId = btn.getAttribute('data-topic-id');
+          openDeleteModal(topicId, noteId);
+        });
+      });
+    }
+
+    function renderApp() {
+      updateTelemetryStats();
+      renderSidebar();
+      renderSyllabus();
+    }
+
+    // =========================================================================
+    // 7. GLOBAL NAVIGATION, FILTERS & MODAL LISTENERS
+    // =========================================================================
+    const sidebar = document.getElementById('sidebar');
+    const mobileBackdrop = document.getElementById('mobile-backdrop');
+
+    function openMobileSidebar() {
+      sidebar.classList.remove('-translate-x-full');
+      mobileBackdrop.classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      mobileBackdrop.classList.add('hidden');
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+    mobileBackdrop.addEventListener('click', closeMobileSidebar);
+
+    document.getElementById('show-all-modules-btn').addEventListener('click', () => {
+      state.selectedModuleId = null;
+      closeMobileSidebar();
+      renderApp();
+    });
+
+    // Search Input
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+      renderSyllabus();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderSyllabus();
+    });
+
+    // Filter Pills
+    document.querySelectorAll('.filter-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        state.filterStatus = pill.getAttribute('data-filter');
+        document.querySelectorAll('.filter-pill').forEach((p) => {
+          p.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.03] text-slate-400 border border-white/10 hover:text-white transition';
+        });
+        pill.className = 'filter-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
+        renderSyllabus();
+      });
+    });
+
+    // Expand / Collapse All Notes
+    document.getElementById('expand-all-notes-btn').addEventListener('click', () => {
+      ALL_TOPICS.forEach((t) => {
+        state.expandedNotes[t.id] = true;
+      });
+      renderSyllabus();
+    });
+
+    document.getElementById('collapse-all-notes-btn').addEventListener('click', () => {
+      ALL_TOPICS.forEach((t) => {
+        state.expandedNotes[t.id] = false;
+      });
+      renderSyllabus();
+    });
+
+    // Reset Filters
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      state.searchQuery = '';
+      state.filterStatus = 'all';
+      state.selectedModuleId = null;
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      document.querySelectorAll('.filter-pill').forEach((p) => {
+        const isAll = p.getAttribute('data-filter') === 'all';
+        p.className = isAll
+          ? 'filter-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition'
+          : 'filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.03] text-slate-400 border border-white/10 hover:text-white transition';
+      });
+      renderApp();
+    });
+
+    // Delete Modal Controls
+    document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
+    document.getElementById('confirm-delete-btn').addEventListener('click', executeDeleteNote);
+
+    // Initial Render & Start Cloud Sync
+    renderApp();
+    initCloudSync();
+  </script>
+</body>
+</html>
